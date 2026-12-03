@@ -305,6 +305,6 @@ if __name__ == "__main__":
     parser.add_argument("--port",type=int,default=8000)
     parser.add_argument("--api",default=DEFAULT_API,help="URL base de la API REST (por defecto: %(default)s)")
     options = parser.parse_args()
-    with make_server("127.0.0.1",options.port,application(options.api)) as server:
+    with make_server("0.0.0.0",options.port,application(options.api)) as server:
         print(f"TechSolutions: http://127.0.0.1:{options.port} (API: {options.api})",flush=True)
         server.serve_forever()
