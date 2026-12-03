@@ -1,0 +1,11 @@
+__pycache__
+*.py[cod]
+.venv
+.git
+.github
+.gitignore
+docs
+tests
+README.md
+Dockerfile
+.dockerignore

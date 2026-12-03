@@ -1,4 +1,5 @@
 import argparse
+import os
 from html import escape
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -238,6 +239,9 @@ def application(api_base):
         if path == "/style.css":
             respond("200 OK",[("Content-Type","text/css; charset=utf-8")])
             return [CSS]
+        if path == "/health":
+            # Health check del contenedor: no depende de la API ni de la sesión.
+            return send("200 OK",b"ok",[("Content-Type","text/plain; charset=utf-8")])
         cookies = SimpleCookie(env.get("HTTP_COOKIE",""))
         token = cookies["session"].value if "session" in cookies else ""
         query = dict(parse_qsl(env.get("QUERY_STRING","")))
@@ -302,9 +306,14 @@ def application(api_base):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="TechSolutions, interfaz web")
-    parser.add_argument("--port",type=int,default=8000)
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("HOST", "127.0.0.1"),
+        help="Interfaz de escucha (por defecto: %(default)s). En Docker usa 0.0.0.0.",
+    )
+    parser.add_argument("--port",type=int,default=int(os.environ.get("PORT", "8000")))
     parser.add_argument("--api",default=DEFAULT_API,help="URL base de la API REST (por defecto: %(default)s)")
     options = parser.parse_args()
-    with make_server("0.0.0.0",options.port,application(options.api)) as server:
-        print(f"TechSolutions: http://127.0.0.1:{options.port} (API: {options.api})",flush=True)
+    with make_server(options.host,options.port,application(options.api)) as server:
+        print(f"TechSolutions: http://{options.host}:{options.port} (API: {options.api})",flush=True)
         server.serve_forever()
